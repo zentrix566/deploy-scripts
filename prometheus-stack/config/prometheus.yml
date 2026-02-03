@@ -16,8 +16,17 @@ rule_files:
 scrape_configs:
   - job_name: 'prometheus'
     static_configs:
-      - targets: ['localhost:9090']
+      - targets: ['prometheus:9090']
+
 
   - job_name: 'node-exporter'
     static_configs:
-      - targets: ['node-exporter:9100']
+      - targets: 
+          - 'node-exporter:9100'   # 本地容器（通过 Docker 网络）
+          - '192.168.1.100:9100'  # 远程节点 A
+          - '192.168.1.101:9100'  # 远程节点 B
+  
+  - job_name: 'nodes'
+    file_sd_configs:
+      - files:
+        - '/etc/prometheus-stack/config/targets.json'  # 告诉它去读这个文件
