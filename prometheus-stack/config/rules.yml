@@ -1,0 +1,20 @@
+groups:
+  - name: basic_resource_alerts
+    rules:
+      - alert: HostHighCpuLoad
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU 使用率过高"
+          description: "实例 {{ $labels.instance }} 的 CPU 使用率已超过 80% (当前值: {{ $value | printf \"%.2f\" }}%)"
+
+      - alert: HostHighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存即将耗尽"
+          description: "实例 {{ $labels.instance }} 的内存使用率已超过 90% (当前值: {{ $value | printf \"%.2f\" }}%)"
